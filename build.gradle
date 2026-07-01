@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.jsonplaceholder'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    restAssuredVersion = '5.5.0'
+    cucumberVersion = '7.20.1'
+    junitPlatformVersion = '1.11.3'
+    assertjVersion = '3.26.3'
+}
+
+dependencies {
+    // REST Assured drives the HTTP calls and JSON assertions.
+    testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
+    // JSON Schema validator for contract (shape) assertions.
+    testImplementation "io.rest-assured:json-schema-validator:${restAssuredVersion}"
+    // Cucumber-JVM (Gherkin BDD) running on the JUnit Platform.
+    testImplementation "io.cucumber:cucumber-java:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-picocontainer:${cucumberVersion}"
+    testImplementation "org.junit.platform:junit-platform-suite:${junitPlatformVersion}"
+    testImplementation "org.assertj:assertj-core:${assertjVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    // Override the target API with -DbaseUri=... (default is the live JSONPlaceholder).
+    systemProperty 'baseUri', System.getProperty('baseUri', 'https://jsonplaceholder.typicode.com')
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'full'
+    }
+    // Always re-run against the live API rather than caching as up-to-date.
+    outputs.upToDateWhen { false }
+}
